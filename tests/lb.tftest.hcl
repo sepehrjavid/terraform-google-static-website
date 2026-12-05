@@ -32,3 +32,14 @@ run "http_redirect_can_be_disabled" {
     error_message = "No HTTP listener expected."
   }
 }
+
+run "ssl_policy_requires_tls_1_2_and_post_quantum" {
+  command = plan
+  assert {
+    condition = alltrue([
+      google_compute_ssl_policy.default.min_tls_version == "TLS_1_2",
+      google_compute_ssl_policy.default.post_quantum_key_exchange == "ENABLED",
+    ])
+    error_message = "Unexpected SSL policy."
+  }
+}

@@ -7,7 +7,7 @@ Each branch in `branches` gets its own public Cloud Storage bucket, served throu
 ## What it creates
 
 - **Per branch**: a bucket `<name_prefix>-<branch>-website-bucket` (public read, `index.html` as main page and [`not_found_page`](#not_found_page) for paths that have no object), a backend bucket (with Cloud CDN when `enable_cdn` is `true`) and a Certificate Manager DNS authorization. Only the default branch's authorization is used; the others are kept for compatibility with 3.0 (see [DNS](#dns)).
-- **Load balancer**: a global external Application Load Balancer (`EXTERNAL_MANAGED`) with a static IP, a Google-managed certificate for `<domain>` and `*.<domain>` and, when `enable_http_redirect` is `true`, an HTTP to HTTPS redirect. When `enable_www_redirect` is `true`, `www.<domain>` redirects to the domain. The wildcard covers every branch and `www`, so adding or removing them doesn't change the certificate.
+- **Load balancer**: a global external Application Load Balancer (`EXTERNAL_MANAGED`) with a static IP, a Google-managed certificate for `<domain>` and `*.<domain>` and, when `enable_http_redirect` is `true`, an HTTP to HTTPS redirect. When `enable_www_redirect` is `true`, `www.<domain>` redirects to the domain. The wildcard covers every branch and `www`, so adding or removing them doesn't change the certificate. An SSL policy `<name_prefix>-ssl-policy` (`MODERN` profile) requires TLS 1.2 or later and enables hybrid post-quantum key exchange (`X25519MLKEM768`) for TLS 1.3 clients.
 - **DNS** (when `dns_config.set_dns_config` is `true`): an A record for the domain, a CNAME for each branch subdomain (and for `www` when `enable_www_redirect` is `true`) and the certificate validation records.
 - **CI/CD** (when `cicd.enable` is `true`): a Cloud Build GitHub connection (unless you pass an existing one), the linked repository and a push trigger per branch. Each branch gets a build service account `<name_prefix>-<branch>-build`, unless you pass your own in `build_sa_ids`. Either way, each branch's build service account gets `roles/storage.objectUser` on its bucket, `roles/logging.logWriter` and, when `enable_cdn` is `true`, a custom role that lets it invalidate the CDN cache (see [Build config](#build-config) and [Build service account roles](#build-service-account-roles)).
 
@@ -15,7 +15,7 @@ The module enables the Certificate Manager API, and the Cloud Build and Secret M
 
 ## Requirements
 
-- Terraform `>= 1.13` and the `hashicorp/google` provider `>= 7.0`.
+- Terraform `>= 1.13` and the `hashicorp/google` provider `>= 7.34`.
 - These APIs enabled on the project:
   - Compute Engine (`compute.googleapis.com`)
   - IAM (`iam.googleapis.com`), when the module creates the build service accounts or, with CI/CD and `enable_cdn` both `true`, the CDN invalidation role

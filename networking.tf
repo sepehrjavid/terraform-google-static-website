@@ -149,11 +149,20 @@ resource "google_compute_url_map" "default" {
   }
 }
 
+resource "google_compute_ssl_policy" "default" {
+  project                   = var.project_id
+  name                      = "${var.name_prefix}-ssl-policy"
+  profile                   = "MODERN"
+  min_tls_version           = "TLS_1_2"
+  post_quantum_key_exchange = "ENABLED"
+}
+
 resource "google_compute_target_https_proxy" "default" {
   project         = var.project_id
   name            = "${var.name_prefix}-https-lb-proxy"
   url_map         = google_compute_url_map.default.id
   certificate_map = "//certificatemanager.googleapis.com/${google_certificate_manager_certificate_map.default.id}"
+  ssl_policy      = google_compute_ssl_policy.default.id
 }
 
 resource "google_compute_global_forwarding_rule" "default" {
